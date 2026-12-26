@@ -1,0 +1,13 @@
+# Local development, captures and offline build
+/_work/
+/AGENTS.md
+/别碰昨天的我.html
+/node_modules/
+.env*
+.DS_Store
+Thumbs.db
+/concept/
+/preview/
+/体验设计与试玩.md
+/同图对照.html
+/assets/出图提示词.md

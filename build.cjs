@@ -1,0 +1,25 @@
+// Run with node build.cjs. No dependencies, server or network required.
+const fs=require('fs'),path=require('path');
+const read=n=>fs.readFileSync(path.join(__dirname,n),'utf8');
+// Bundled atlas copies use lossless WebP. A freshly edited source PNG wins.
+const art=Object.fromEntries(['bg','dusk','at1','at2','props','gear'].map(k=>{
+  const src=path.join(__dirname,'assets',k+'.png');
+  const packed=path.join(__dirname,'assets','packed',k+'.webp');
+  const ready=fs.existsSync(packed)&&fs.statSync(packed).mtimeMs>=fs.statSync(src).mtimeMs;
+  return [k,'data:image/'+(ready?'webp':'png')+';base64,'+fs.readFileSync(ready?packed:src).toString('base64')];
+}));
+// Durations are measured from the finished MP3s. Ship only timing and audio.
+const cues=JSON.parse(read('assets/voices/cues.json'));
+const voiceClips={};
+for(const id of ['double','yesterday','run','jackpot','lose','win']){
+  const seconds=cues[id]?.seconds;
+  const bytes=fs.readFileSync(path.join(__dirname,'assets','voices',id+'.mp3'));
+  if(!Number.isFinite(seconds)||seconds<=0||!bytes.length)throw Error('Invalid voice clip: '+id);
+  voiceClips[id]={seconds,mp3:bytes.toString('base64')};
+}
+const js=['kitchen','game','stakes','art','intro','sound','app'].map(name=>read('src/'+name+'.js')).join('\n');
+const page=read('src/shell.html').replace('/*STYLE*/',()=>read('src/game.css')).replace('/*BUNDLE*/',()=>
+  'const files='+JSON.stringify(art)+';\nconst voiceClips='+JSON.stringify(voiceClips)+';\n'+js);
+fs.writeFileSync(path.join(__dirname,'别碰昨天的我.html'),page,'utf8');
+fs.mkdirSync(path.join(__dirname,'docs'),{recursive:true});
+fs.writeFileSync(path.join(__dirname,'docs','index.html'),page,'utf8');

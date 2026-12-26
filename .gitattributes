@@ -1,0 +1,5 @@
+/docs/index.html -text linguist-generated=true
+*.png binary
+*.webp binary
+*.jpg binary
+*.mp3 binary

@@ -1,0 +1,8 @@
+{
+  "double": {"role": "吐司", "voiceName": "Jim", "text": "Wait! Why are there TWO of me?!", "seconds": 2.16},
+  "yesterday": {"role": "粉色分身", "voiceName": "Kara", "text": "I'm you. From yesterday!", "seconds": 2.4},
+  "run": {"role": "吐司", "voiceName": "Jim", "text": "Nope!", "seconds": 0.48},
+  "jackpot": {"role": "吐司", "voiceName": "Jim", "text": "Woo-hoo!", "seconds": 1.2},
+  "lose": {"role": "粉色分身", "voiceName": "Kara", "text": "Gotcha!", "seconds": 0.76},
+  "win": {"role": "吐司", "voiceName": "Jim", "text": "Ha! I'm outta here!", "seconds": 1.7}
+}

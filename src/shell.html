@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>别碰昨天的我 · 早餐大逃亡</title>
+<meta name="description" content="在早餐厨房活过六轮，抢走金币，再用烤面包机弹飞刚刚的自己。七个角色，三档难度。">
+<meta property="og:title" content="别碰昨天的我">
+<meta property="og:description" content="在早餐厨房活过六轮，抢走金币，再用烤面包机弹飞刚刚的自己。七个角色，三档难度。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://evenstar-tools.github.io/toast-replay/">
+<meta property="og:image" content="https://evenstar-tools.github.io/toast-replay/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main id="stage" data-page="boot" aria-label="别碰昨天的我">
+  <canvas id="scene" width="1280" height="720" aria-label="厨房跑道"></canvas>
+  <div id="boot">厨房准备中…</div>
+  <header id="tools">
+    <div id="record" class="plaque"><canvas class="coin" width="90" height="90"></canvas><span>纪录</span><b id="best">0</b></div>
+    <div id="actions">
+      <button id="audio" class="round" aria-label="关闭声音"></button>
+      <button id="skipIntro" class="plaque" aria-label="跳过开场">跳过<svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 3l9 9-9 9m13-18 9 9-9 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg></button>
+      <button id="help" class="round" aria-label="玩法说明">?</button>
+      <button id="skip" class="plaque" hidden>结束回放</button>
+      <button id="pause" class="round" aria-label="暂停"><svg viewBox="0 0 40 40"><rect x="9" y="5" width="8" height="30" rx="3"/><rect x="23" y="5" width="8" height="30" rx="3"/></svg></button>
+    </div>
+  </header>
+  <section id="intro" aria-label="开场短片">
+    <p id="subtitle" aria-live="polite"></p>
+  </section>
+  <section id="menu" aria-label="选角色">
+    <canvas id="logo" width="1460" height="420" aria-label="别碰昨天的我"></canvas>
+    <div id="mission">活下来！收集更多金币！</div>
+    <div id="hero">
+      <div id="card" class="paper"><div class="line"><strong id="name"></strong><b id="skill"></b></div>
+        <p id="detail"></p>
+      </div>
+      <canvas id="portrait" width="560" height="422"></canvas>
+    </div>
+    <nav id="roster" aria-label="切换角色"></nav>
+    <div id="hotkeys">← → 选角色　 ·　空格开跑</div>
+  </section>
+  <div id="launch">
+    <div id="levels" role="group" aria-label="选择难度"></div>
+    <div id="levelTip" role="tooltip" hidden><b id="tierName"></b><span id="tierInfo"></span></div>
+    <button id="curtain" class="primary">开场！</button>
+    <button id="start" class="primary">开 跑！</button>
+  </div>
+  <section id="hud" aria-label="当前进度">
+    <div id="points" class="plaque">
+      <canvas class="coin" width="90" height="90"></canvas><strong id="score">0</strong><b id="multi" hidden></b>
+      <span id="chainBar" aria-hidden="true" hidden><i id="chainFill"></i></span>
+    </div>
+    <div id="clock" class="plaque"><canvas id="bell" width="160" height="140"></canvas><b id="round"></b><em id="timer"></em></div>
+    <div id="perk"></div>
+    <div id="placeText" class="paper" hidden><canvas id="itemIcon" width="86" height="86"></canvas><span id="itemHelp"></span></div>
+    <div id="hint" hidden><span id="line"></span><span id="tip"></span></div>
+  </section>
+  <div id="touch" aria-label="移动与跳跃">
+    <div class="pair"><button class="pad" id="left" aria-label="向左"><svg viewBox="0 0 48 48"><path d="M32 6L10 24l22 18Z"/></svg></button><button class="pad" id="right" aria-label="向右"><svg viewBox="0 0 48 48"><path d="M16 6l22 18-22 18Z"/></svg></button></div>
+    <button class="pad" id="up" aria-label="跳跃"><svg viewBox="0 0 48 48"><path d="M24 4L5 25h12v17h14V25h12Z"/></svg></button>
+  </div>
+  <div id="veil" hidden role="dialog" aria-modal="true" aria-labelledby="topic">
+    <section class="sheet paper">
+      <h1 id="topic"></h1><div id="words"></div>
+      <div id="opts"></div>
+    </section>
+  </div>
+</main>
+<script>
+'use strict';
+/*BUNDLE*/
+</script>
+</body>
+</html>
