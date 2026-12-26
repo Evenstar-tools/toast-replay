@@ -211,19 +211,19 @@ function page(mode){
 function home(){
   stopSounds();speech=null;race=null;$('levels').hidden=false;showLevel();page('home');select(chosen,true)
 }
+let previousKitchen;
 function start(id=chosen,difficulty=level,wait=false,seed){
   if(!ready)return;
   stopSounds();speech=null;bonusSaid=false;
-  unlock();beat=0;nextBeat=0;personal=false;
+  unlock();bandTake=(bandTake+1)%3;personal=false;
   waitingForMove=wait;
-  race=new Race(id,eventFX,seed,difficulty);buildScene(race.platforms,race.theme);page('game')
+  if(seed===undefined)seed=nextKitchen(wait?SPLIT:previousKitchen);
+  race=new Race(id,eventFX,seed,difficulty);previousKitchen=race.layout;
+  buildScene(race.platforms,race.theme);page('game')
 }
 // Keep only the seed, hero and level. All tapes and player state belong to the old race.
 function restart(){start(race.id,race.level,false,race.mode==='lost'?race.seed:undefined)}
-function newMap(){
-  const seed=Math.floor(Math.random()*4294967296);
-  start(race.id,race.level,false,seed===race.seed?(seed+1)>>>0:seed)
-}
+function newMap(){start(race.id,race.level)}
 function beginReplay(){
   if(!paused||race?.mode!=='lost')return;
   stopSounds();speech=null;
@@ -241,7 +241,7 @@ const skillEvents=new Set(['shield','flap','bounce','slam','rewind','vacuum','re
 function showRewards(){
   if(pickup){
     const {x,y,total,wing,pull,count}=pickup;
-    sound('coin',wing?5:1);
+    sound('coin',wing?5:1,x);
     if(wing||pull&&count>1)caption(x,y,'+'+total);
     pickup=null
   }
@@ -254,7 +254,7 @@ function eventFX(kind,x,y,n,pts,gx,gy){
   if(replay)return;
   if(kind==='device'){
     // args: x,y,deviceKind,ghostIndex (-1 = triggered by the player)
-    sound(n);burst(x,y-12,pts>=0?'jam':n==='blade'?'spark':'puff',6);
+    sound(n,0,x,pts>=0);burst(x,y-12,pts>=0?'jam':n==='blade'?'spark':'puff',6);
     return;
   }
   if(kind==='chain'){sound('pad');burst(x,y,'spark',7);shake=Math.max(shake,2);return}
@@ -269,7 +269,9 @@ function eventFX(kind,x,y,n,pts,gx,gy){
     if(race.vacuumTick===race.t){pickup.pull=true;pickup.x=gx;pickup.y=gy-89}
     return
   }
-  sound(kind==='guard'?'shield':kind,n);
+  // E and N can roll straight into the next lap without a placement break.
+  if(kind==='round'||kind==='break'||kind==='lost'||kind==='won')stopBand();
+  sound(kind==='guard'?'shield':kind,n,x);
   if(skillEvents.has(kind))skillEffect(kind,x,y,n,pts);
   if(kind==='graze'||kind==='smash'){
     const p=race.p,side=p.x<180?1:p.x>W-180?-1:Math.sign(x-p.x)||-p.dir;

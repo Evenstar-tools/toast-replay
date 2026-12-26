@@ -11,6 +11,8 @@ const art=Object.fromEntries(['bg','dusk','at1','at2','props','gear'].map(k=>{
 // Durations are measured from the finished MP3s. Ship only timing and audio.
 const cues=JSON.parse(read('assets/voices/cues.json'));
 const voiceClips={};
+const kitchenAudio=Object.fromEntries(['short-order.mp3','counter.wav'].map(file=>
+  [file,fs.readFileSync(path.join(__dirname,'assets',file)).toString('base64')]));
 for(const id of ['double','yesterday','run','jackpot','lose','win']){
   const seconds=cues[id]?.seconds;
   const bytes=fs.readFileSync(path.join(__dirname,'assets','voices',id+'.mp3'));
@@ -21,6 +23,7 @@ const js=['kitchen','game','stakes','art','intro','sound','locale','app'].map(na
 const englishTitle='data:image/webp;base64,'+fs.readFileSync(path.join(__dirname,'assets','title-en.webp')).toString('base64');
 const page=read('src/shell.html').replace('/*STYLE*/',()=>read('src/game.css')).replace('/*BUNDLE*/',()=>
   'const files='+JSON.stringify(art)+';\nconst voiceClips='+JSON.stringify(voiceClips)+';\n'+
+  'const kitchenAudio='+JSON.stringify(kitchenAudio)+';\n'+
   'const en=new URLSearchParams(location.search).get("lang")==="en";\n'+
   'if(en)files.englishTitle='+JSON.stringify(englishTitle)+';\n'+js);
 fs.writeFileSync(path.join(__dirname,'别碰昨天的我.html'),page,'utf8');

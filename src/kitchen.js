@@ -14,13 +14,25 @@ function shuffle(a,rng){
   for(let i=a.length-1;i>0;i--){let j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   return a;
 }
-function makeKitchen(rng,level=0){
+// Two bits choose the opening. The remaining bits still seed the entire race.
+const STEPS=1,RUNWAY=2,SPLIT=3;
+function nextKitchen(previous){
+  const seed=Math.floor(Math.random()*4294967296);
+  if((seed>>>30)!==previous)return seed;
+  return (seed+(1+Math.floor(Math.random()*3))*1073741824)>>>0;
+}
+function makeKitchen(rng,level=0,layout=0){
   const platforms=[{x:0,y:FLOOR,w:W,kind:'ground'}],slots=[];
   const int=(a,b)=>a+Math.floor(rng()*(b-a+1));
   let n=level===1?int(3,4):level===2?4:3;
   let m=level===1?int(2,3):level===2?3:2;
   const roomId=int(0,3),theme=roomId<2?'day':'dusk';
   if(level!==1&&roomId%2)[n,m]=[m,n];
+  if(layout===STEPS&&n<m||layout===RUNWAY&&n>m)[n,m]=[m,n];
+  if(layout===SPLIT){
+    if(level===1)n=m===3&&rng()<.5?2:4;
+    else if(n%2)[n,m]=[m,n];
+  }
   const shape=int(0,2),sign=rng()<.5?-1:1;
   const rise=[17,24,28][level];
   const floor=level===2?[int(229,280),int(491,563),int(751,850),int(1047,1123)]:
@@ -36,13 +48,18 @@ function makeKitchen(rng,level=0){
     // Share empty space between real drop lanes instead of aligning equal columns.
     const room=W-widths.reduce((a,b)=>a+b,0);
     const space=Array.from({length:count+1},(_,i)=>int(5,13)*((i===0||i===count) ? .71 : 1));
+    // Open a drop lane at the end of a climb, over the runway or at the fork.
+    if(layout){
+      const lane=layout===SPLIT?Math.floor(count/2):layout===STEPS?count-1:top?1:0;
+      space[lane]+=top?14:28;
+    }
     const unitGap=(room-48*(count+1))/space.reduce((a,b)=>a+b,0);
     let edge=0;
     for(let i=0;i<count;i++){
       const w=widths[i],x=Math.round(edge+48+unitGap*space[i]);edge=x+w;
       const f=2*i/(count-1)-1;
-      const curve=shape===0?f:shape===1?1-2*Math.abs(f):i%2?1:-1;
-      let y=Math.round(493+sign*rise*curve)+int(-4,4);
+      const curve=layout===STEPS?-f:layout===RUNWAY?f:sign*(shape===0?f:shape===1?1-2*Math.abs(f):i%2?1:-1);
+      let y=Math.round(493+rise*curve)+int(-4,4);
       if(top){
         const lower=platforms.slice(1,n+1);
         const near=lower.reduce((a,b)=>gap(a,{x,w})<gap(b,{x,w})?a:b);
@@ -65,7 +82,7 @@ function makeKitchen(rng,level=0){
     const i=int(0,offers.length-2);
     offers[offers.length-1]=offers[i];offers[i]='portal';
   }
-  return {theme,platforms,slots,offers};
+  return {theme,platforms,slots,offers,layout};
 }
 // Spread a few safe, numbered targets across the stage.
 function slotChoices(r){
@@ -105,7 +122,9 @@ function bladeTip(d,t){
   return {x:d.x+Math.cos(angle)*47,y:d.y-57+Math.sin(angle)*47,angle}
 }
 function gadgetSet(r){
-  const launch=1+Math.floor(r.rand()*(r.level===2?3:2));
+  const roll=r.rand(),last=r.level===2?3:2;
+  const launch=r.layout===SPLIT?(roll<.5?0:last):
+    r.layout===STEPS?(roll<.65?0:1):r.layout===RUNWAY?last:1+Math.floor(roll*last);
   addGear(r,r.level===2?'jet':'spring',launch);
   if(r.level===0)return;
   const above=shuffle(r.slots.map((_,i)=>i).filter(i=>r.slots[i][1]<FLOOR),r.rand);
@@ -150,15 +169,27 @@ function fillCoins(r){
       const pad={blade:89,peel:51,spring:62,portal:60,jet:side===near.dir?74:40}[near.kind];
       if(Math.abs(x-near.x)<pad)x=near.x+side*pad;
     }
-    if(x<42||x>W-42||row===FLOOR&&x<160)return;
+    if(x<42||x>W-42||row===FLOOR&&(r.layout===SPLIT?Math.abs(x-W/2)<72:x<160))return;
     if(!shelfClear(r,x,y,18,21))y=row-40;
     if(!shelfClear(r,x,y,18,21)||cs.some(c=>Math.hypot(c.x-x,c.y-y)<43))return;
     if(Math.abs(x-wing.x)<133&&Math.abs(y-wing.y)<60)return;
     cs.push({x,y,value:1,at:Infinity});
   }
-  for(let i=0;i<10;i++)add(164+114*i+Math.floor(rand()*29),FLOOR-42,FLOOR);
+  // The openings advertise their take-offs with coins. Break the long floor
+  // chain into groups and move the rest of the reward onto reachable shelves.
+  const groups=r.layout===STEPS?[[184,1],[507,2],[779,3],[1095,2]]:
+    r.layout===RUNWAY?[[285,4],[557,3],[886,1],[1119,2]]:
+    r.layout===SPLIT?[[147,2],[453,2],[827,2],[1133,2]]:null;
+  if(groups){
+    for(const [center,n] of groups){
+      const origin=center+Math.floor(rand()*38)-19,spacing=65+Math.floor(rand()*10);
+      for(let i=0;i<n;i++)add(origin+(i-(n-1)/2)*spacing,FLOOR-42,FLOOR);
+    }
+  }else for(let i=0;i<10;i++)add(164+114*i+Math.floor(rand()*29),FLOOR-42,FLOOR);
   for(const a of rows.slice(1)){
-    const n=a.w>=238?4:3,spacing=clamp((a.w-40)/(n-1),47,83);
+    const rich=(r.layout===STEPS&&!a.top||r.layout===SPLIT&&a.top)&&a.w>=176&&
+      (r.layout===SPLIT||a===rows[1]||a===rows[2]);
+    const n=(a.w>=238?4:3)+(rich?1:0),spacing=clamp((a.w-40)/(n-1),47,83);
     const middle=a.x+a.w*.5,lift=rand()>.5?24:0;
     for(let j=0;j<n;j++)add(middle+(j-(n-1)/2)*spacing,a.y-47-Math.sin(j*Math.PI/(n-1))*lift,a.y);
   }

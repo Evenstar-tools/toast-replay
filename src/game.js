@@ -22,8 +22,9 @@ class Race{
     this.level=level===1||level===2?level:0;
     this.echoLimit=[2,3,5][this.level];
     [this.hitX,this.hitY]=[[36,46],[39,49],[43,54]][this.level];
-    Object.assign(this,makeKitchen(this.rand,this.level));
-    this.p=actor();this.round=1;this.t=0;this.mode='run';this.tracks=[];this.tapes=[];this.devices=[];
+    Object.assign(this,makeKitchen(this.rand,this.level,seed>>>30));
+    this.p=actor(this.layout===SPLIT?W/2:93);
+    this.round=1;this.t=0;this.mode='run';this.tracks=[];this.tapes=[];this.devices=[];
     this.shield=true;this.saved=false;this.collected=0;this.aliveTicks=0;this.hits=[];
     gadgetSet(this);this.startLeg();
   }
@@ -360,7 +361,10 @@ class Race{
       if(d.kind==='blade'){
         const tip=bladeTip(d,this.t);
         if(Math.hypot(p.x-tip.x,p.y-36-tip.y)>42)continue;
-        if(!this.isEcho){this.harm('blade',tip.x);return}
+        if(!this.isEcho){
+          if(p.inv<=0)this.emit('blade',tip.x,tip.y);
+          this.harm('blade',tip.x);return
+        }
         if(p.spin>0)continue;
       }else{
         if(p.lock===d.slot||Math.abs(p.x-d.x)>(d.kind==='portal'?34:40))continue;

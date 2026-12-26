@@ -55,13 +55,15 @@ Start with **Butter Toast** for a little extra protection. Want to change direct
 
 </details>
 
-If an echo ends your run, choose **Replay** to see which round it came from. Pick **Retry map** to test a different jump or trap on the same layout.
+Check the coins before you take off. Sometimes it pays to jump straight up onto a shelf. Other times the best streak is on the floor. Start in the middle and you can go either way.
+
+If an echo ends your run, choose **Replay** to see which round it came from. Pick **Retry map** to test a different jump or trap on the same layout, or **New map** for a different opening.
 
 ## Play offline
 
 Unzip the download, open `docs/index.html` in a browser and select **EN** on the title screen. You can take that one HTML file with you. It includes both languages, the artwork and the sound.
 
-The game has English voices and subtitles in either language. Your browser saves sound settings and best scores for each difficulty.
+The game has English voices and subtitles in either language. The band plays an eight-second phrase of [Short Order](assets/short-order.mp3) each round and takes a break while you place a trap. Your browser saves sound settings and best scores for each difficulty.
 
 ## Build from source
 
