@@ -2,6 +2,8 @@
   <a href="https://evenstar-tools.github.io/toast-replay/"><img src="docs/cover.png" width="100%" alt="别碰昨天的我，点击封面在线试玩"></a>
 </p>
 
+<p align="center"><strong>Toast Replay</strong> &nbsp; · &nbsp; <a href="https://evenstar-tools.github.io/toast-replay/?lang=en">Play in English</a> &nbsp; · &nbsp; <a href="README.en.md">English guide</a></p>
+
 <p align="center"><strong>上一轮绕回去捡的那枚金币，下一轮可能会要了你的命。</strong></p>
 
 <p align="center">
@@ -57,9 +59,9 @@
 
 ## 离线游玩与构建
 
-下载 ZIP，解压后用浏览器打开 `docs/index.html`。游戏的画面和声音都在这个文件里，单独拷走也能玩。
+下载 ZIP，解压后用浏览器打开 `docs/index.html`。点标题画面上的语言按钮可切换中英文。游戏的画面和声音都在这个文件里，单独拷走也能玩。
 
-各难度的金币纪录和声音设置保存在当前浏览器。游戏有英文角色配音和中文字幕。
+各难度的金币纪录和声音设置保存在当前浏览器。角色使用英语配音，字幕随界面语言切换。
 
 修改 [源码](src) 或 [素材](assets) 后，在项目根目录用 Node.js 运行下方命令，无需安装依赖。
 

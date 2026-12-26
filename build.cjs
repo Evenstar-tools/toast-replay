@@ -15,11 +15,14 @@ for(const id of ['double','yesterday','run','jackpot','lose','win']){
   const seconds=cues[id]?.seconds;
   const bytes=fs.readFileSync(path.join(__dirname,'assets','voices',id+'.mp3'));
   if(!Number.isFinite(seconds)||seconds<=0||!bytes.length)throw Error('Invalid voice clip: '+id);
-  voiceClips[id]={seconds,mp3:bytes.toString('base64')};
+  voiceClips[id]={seconds,text:cues[id].text,mp3:bytes.toString('base64')};
 }
-const js=['kitchen','game','stakes','art','intro','sound','app'].map(name=>read('src/'+name+'.js')).join('\n');
+const js=['kitchen','game','stakes','art','intro','sound','locale','app'].map(name=>read('src/'+name+'.js')).join('\n');
+const englishTitle='data:image/webp;base64,'+fs.readFileSync(path.join(__dirname,'assets','title-en.webp')).toString('base64');
 const page=read('src/shell.html').replace('/*STYLE*/',()=>read('src/game.css')).replace('/*BUNDLE*/',()=>
-  'const files='+JSON.stringify(art)+';\nconst voiceClips='+JSON.stringify(voiceClips)+';\n'+js);
+  'const files='+JSON.stringify(art)+';\nconst voiceClips='+JSON.stringify(voiceClips)+';\n'+
+  'const en=new URLSearchParams(location.search).get("lang")==="en";\n'+
+  'if(en)files.englishTitle='+JSON.stringify(englishTitle)+';\n'+js);
 fs.writeFileSync(path.join(__dirname,'别碰昨天的我.html'),page,'utf8');
 fs.mkdirSync(path.join(__dirname,'docs'),{recursive:true});
 fs.writeFileSync(path.join(__dirname,'docs','index.html'),page,'utf8');

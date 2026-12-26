@@ -5,6 +5,7 @@ const tiers=[
   {key:'N',name:'普通',platform:'中等',echoes:3,perk:'增加喷气汽水'},
   {key:'H',name:'困难',platform:'窄',echoes:5,perk:'菜刀和传送门'}
 ];
+if(en)tiers.forEach((mode,i)=>Object.assign(mode,enTiers[i]));
 const best=tiers.map((_,i)=>get('goldBest:'+i));
 let level=get('level');
 if(!tiers[level])level=0;
@@ -14,7 +15,7 @@ let input=emptyInput(),previous=0,timeBank=0,homeTick=-1,overDelay=0,personal=fa
 let replay=null,deathTime=0;
 const DEATH=1.15,REPLAY_SPEED=.6,REPLAY_SPAN=2*HZ;
 let offerIcon='',pickup=null,bonus=null;
-const lines={
+const lines=en?Object.fromEntries(Object.entries(voiceClips).map(([id,c])=>[id,c.text])):{
   double:'等等，怎么有两个我？！',yesterday:'我就是昨天的你呀！',run:'才不要！',
   jackpot:'呜呼！',lose:'逮到你啦！',win:'哈，我先溜啦！'
 };
@@ -32,7 +33,10 @@ const controls=new Map(),introKeys=new Set(),JUMP_BUFFER=.13;
 let waitingForMove=false,lastTap=null,quickDir='',secondJump=false;
 const actionKeys={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyW:'up',ArrowUp:'up',Space:'up'};
 function usePads(){return stage.classList.contains('touch')}
-function controlTip(){return usePads()?'按住 ◀ ▶ 移动，点 ↑ 跳':'← → 或 A / D 移动，空格跳'}
+function controlTip(){
+  if(en)return usePads()?'Hold ◀ or ▶ to move · Tap ↑ to jump':'← → or A / D to move · Space to jump';
+  return usePads()?'按住 ◀ ▶ 移动，点 ↑ 跳':'← → 或 A / D 移动，空格跳'
+}
 function resize(){
   const w=innerWidth,h=innerHeight,portrait=w/h<.94&&(touch||w<520);
   stage.classList.toggle('portrait',portrait);stage.classList.toggle('touch',touch);
@@ -44,12 +48,12 @@ function resize(){
   scene.width=Math.floor((portrait&&!race?760:W)*mult);
   scene.height=Math.floor((portrait&&!race?ph:H)*mult);
   homeTick=-1;
-  $('hotkeys').textContent=usePads()?'点头像换角色':'← → 选角色　 ·　空格开跑';
+  $('hotkeys').textContent=en?(usePads()?'Tap a portrait to switch':'← → Pick a runner  ·  Space to run'):(usePads()?'点头像换角色':'← → 选角色　 ·　空格开跑');
   if(ready)repaint();
 }
 function tell(el,str){if(el.textContent!==str)el.textContent=str}
 function soundIcon(){
-  $('audio').setAttribute('aria-label',muted?'开启声音':'关闭声音');
+  $('audio').setAttribute('aria-label',en?(muted?'Unmute sound':'Mute sound'):(muted?'开启声音':'关闭声音'));
   $('audio').innerHTML='<svg viewBox="0 0 40 40"><path d="M2 14H10L21 5V35L10 26H2Z"/><g fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round">'+(muted?'<path d="M26 14L36 25M26 25L36 14"/>':'<path d="M26 13Q33 20 26 27M31 7Q44 20 31 33"/>')+'</g></svg>'
 }
 $('audio').onclick=()=>{
@@ -60,7 +64,7 @@ function showStory(rewatch=false){
   stopSounds();speech=null;race=null;
   story={beat:-1,t:0,duration:0,elapsed:0,paused:false,rewatch};
   $('levels').hidden=rewatch;$('subtitle').hidden=true;
-  $('curtain').hidden=false;tell($('curtain'),'开场！');tell($('subtitle'),'');
+  $('curtain').hidden=false;tell($('curtain'),en?'Start!':'开场！');tell($('subtitle'),'');
   stage.classList.add('waiting');page('intro');
   if(rewatch)playStory()
 }
@@ -138,7 +142,7 @@ function showLevelTip(i,brief=false){
   const {name,platform,echoes,perk}=tiers[i];
   clearTimeout(levelTipTimer);
   tell($('tierName'),name);
-  tell($('tierInfo'),platform+'平台 · 最多 '+echoes+' 个分身 · '+perk);
+  tell($('tierInfo'),en?platform+' platforms · Up to '+echoes+' echoes · '+perk:platform+'平台 · 最多 '+echoes+' 个分身 · '+perk);
   $('levelTip').hidden=false;
   if(brief)levelTipTimer=setTimeout(hideLevelTip,2200)
 }
@@ -270,9 +274,9 @@ function eventFX(kind,x,y,n,pts,gx,gy){
   if(kind==='graze'||kind==='smash'){
     const p=race.p,side=p.x<180?1:p.x>W-180?-1:Math.sign(x-p.x)||-p.dir;
     const at=Math.abs(x-p.x)<112?p.x+side*112:x;
-    const label=kind==='graze'?'擦身':'震飞';
+    const label=en?(kind==='graze'?'Close!':'Smash!'):(kind==='graze'?'擦身':'震飞');
     bonus??={x:at,y:Math.min(y-58,p.y-90),label,total:0};
-    if(bonus.label!==label)bonus.label='奖励';
+    if(bonus.label!==label)bonus.label=en?'Bonus':'奖励';
     bonus.total+=n;
   }
   if(kind==='jump'||kind==='land')burst(x,y-7,'puff',3);
@@ -281,7 +285,8 @@ function eventFX(kind,x,y,n,pts,gx,gy){
   if(kind==='dash'||kind==='drop')burst(x,y,'puff',5);
   if(kind==='guard'||kind==='shield'||kind==='rewind'){
     shake=6;burst(x,y,'spark',12);
-    caption(x,y-75,kind==='guard'?'挡住了！':kind==='shield'?'破盾！':'倒带！')
+    caption(x,y-75,en?({guard:'Blocked!',shield:'Shield gone!',rewind:'Rewind!'})[kind]:
+      kind==='guard'?'挡住了！':kind==='shield'?'破盾！':'倒带！')
   }
   if(kind==='break'||kind==='round'||kind==='pad'){
     clearAim();
@@ -305,10 +310,10 @@ function eventFX(kind,x,y,n,pts,gx,gy){
   }
 }
 function perkText(a){
-  if(a.id===0&&a.shield)return '护盾 ×1';
-  if(a.id===4&&!a.saved)return '倒带 ×1';
-  if(a.p.cool>0)return '冷却 '+(Math.ceil(a.p.cool*10)/10).toFixed(1)+' 秒';
-  if(a.id===5&&a.p.charge>=1)return '松开强吸！';
+  if(a.id===0&&a.shield)return en?'Shield ×1':'护盾 ×1';
+  if(a.id===4&&!a.saved)return en?'Rewind ×1':'倒带 ×1';
+  if(a.p.cool>0)return (en?'Cooldown ':'冷却 ')+(Math.ceil(a.p.cool*10)/10).toFixed(1)+(en?'s':' 秒');
+  if(a.id===5&&a.p.charge>=1)return en?'Release to pull!':'松开强吸！';
   return ''
 }
 function hud(){
@@ -324,7 +329,7 @@ function hud(){
   if(!$('multi').hidden)tell($('multi'),'×'+a.multi);
   $('chainBar').hidden=!chaining;
   if(chaining)$('chainFill').style.transform='scaleX('+clamp(a.chainTime/CHAIN_SEC,0,1)+')';
-  tell($('round'),place?(a.placed?'就位':'布置'):a.round+'/'+ROUNDS);
+  tell($('round'),place?(a.placed?(en?'Set':'就位'):(en?'Place':'布置')):a.round+'/'+ROUNDS);
   tell($('timer'),(Math.ceil(ticks*10/HZ)/10).toFixed(1));
   const perk=running?perkText(a):'';
   $('perk').hidden=!perk;tell($('perk'),perk);
@@ -335,20 +340,20 @@ function hud(){
       offerIcon=a.offer;
       const c=$('itemIcon');c.getContext('2d').clearRect(0,0,c.width,c.height);icon(c,pics[a.offer]);
     }
-    const how=usePads()?'轻点放置，按住预览':'点圆圈或按数字';
-    const gap=stage.classList.contains('portrait')?'\n':'　';
-    const timeout=a.level===2?'，超时自动放':'';
+    const how=en?(usePads()?'Hold to preview, tap to place':'Click a spot or press its number'):(usePads()?'轻点放置，按住预览':'点圆圈或按数字');
+    const gap=stage.classList.contains('portrait')?'\n':en?'  /  ':'　';
+    const timeout=a.level===2?(en?' · Auto on timeout':'，超时自动放'):'';
     tell($('itemHelp'),name+' · '+effect+gap+how+timeout);
   }
   let line='',tip='';
-  if(replay&&frame<a.t)tip='0.6× 慢放';
+  if(replay&&frame<a.t)tip=en?'Replay · 0.6×':'0.6× 慢放';
   if(running&&(waitingForMove||guide==='goal')){
-    if(waitingForMove||a.t<1.6*HZ){line='活下来！收集更多金币！';tip=controlTip()}
-    else if(a.t<4*HZ)tip='飞行金币至少值 5 枚';
+    if(waitingForMove||a.t<1.6*HZ){line=$('mission').textContent;tip=controlTip()}
+    else if(a.t<4*HZ)tip=en?'Flying coins are worth at least 5!':'飞行金币至少值 5 枚';
   }
-  if(running&&guide==='echo'&&a.t<3*HZ)tip='躲开粉色分身，虚线提示路线';
+  if(running&&guide==='echo'&&a.t<3*HZ)tip=en?'Dodge the pink echoes. Dots show their paths.':'躲开粉色分身，虚线提示路线';
   if(!replay&&speech&&!speech.result&&!line)line=lines[speech.id];
-  if(running&&a.heat){line='要烤焦了，快跳！';tip=''}
+  if(running&&a.heat){line=en?'Too hot! Jump!':'要烤焦了，快跳！';tip=''}
   $('hint').hidden=!tip&&!line;tell($('line'),line);tell($('tip'),tip);
 }
 function dialog(title,html,actions){
@@ -368,7 +373,8 @@ function goldAt(frame){
 }
 function end(announce=true){
   const win=race.mode==='won',id=win?'win':race.reason==='echo'?'lose':null;
-  dialog(win?'成功逃出厨房！':race.reason==='burn'?'烤焦了！':race.reason==='blade'?'被菜刀击中了！':'撞上第 '+race.fatalSource+' 轮的我了！',
+  if(en)englishResult(win,announce,id);
+  else dialog(win?'成功逃出厨房！':race.reason==='burn'?'烤焦了！':race.reason==='blade'?'被菜刀击中了！':'撞上第 '+race.fatalSource+' 轮的我了！',
     (announce&&id?'<p class="quote">“'+lines[id]+'”</p>':'')+
     '<strong>'+race.collected+' 枚金币</strong><p>'+tiers[race.level].name+'　·　'+race.hero.name+'　·　第 '+race.round+' / '+ROUNDS+' 轮</p>'+
     (win?'<p class="note">'+(personal?'刷新通关纪录！':'通关纪录 '+best[race.level]+' 枚')+'</p>':''),
@@ -378,12 +384,14 @@ function end(announce=true){
 function pause(){
   if(paused||replay||!race||overDelay||!['run','place'].includes(race.mode))return;
   stopSounds();
+  if(en)return dialog('Paused','<p>'+tiers[race.level].name+' · '+race.hero.name+' · '+race.hero.skill+'</p><p class="note">'+race.hero.tip+'</p><small>Returning to the menu ends this run.</small>',[['Menu',home],['Resume',resume,true]]);
   dialog('暂停','<p>'+tiers[race.level].name+'　·　'+race.hero.name+'　·　'+race.hero.skill+'</p><p class="note">'+race.hero.tip+'</p><small>重选角色或难度会结束本局</small>',[['重新选择',home],['继续',resume,true]])
 }
 function help(){
   const place=usePads()?'点圆圈':'点圆圈或按数字';
   const legacy=get('goldBest');
   const mode=tiers[level];
+  if(en)return dialog('How to play',englishRules(mode,legacy),[['Back',resume],['Watch intro',()=>showStory(true)],['Run!',start,true]]);
   dialog('玩法说明','<div class="rules"><p><b>活过 6 轮</b>　每轮 8 秒。'+controlTip()+'。</p>'+
     '<p><b>抢金币</b>　飞币值5枚，连吃4枚双倍、8枚三倍。</p>'+
     '<p><b>躲分身</b>　粉色分身会重走旧路，擦身而过加 3 枚。</p>'+
@@ -502,7 +510,7 @@ window.addEventListener('keydown',e=>{
   if(!ready||e.altKey||e.metaKey||e.ctrlKey)return;
   const key=e.code,n=/^(Digit|Numpad)\d$/.test(key)?Number(key.slice(-1)):-1;
   if(key==='Tab')return;
-  if(e.target.tagName==='BUTTON'&&['Space','Enter'].includes(key)&&e.target.matches(':focus-visible')&&(!race||paused)){
+  if((e.target.tagName==='BUTTON'||e.target.id==='language')&&['Space','Enter'].includes(key)&&e.target.matches(':focus-visible')&&(!race||paused)){
     if(e.repeat)e.preventDefault();return
   }
   if(['Space','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key))e.preventDefault();
@@ -543,7 +551,7 @@ function loseFocus(){
   if(story){
     if(story.beat>=0){
       story.paused=true;stage.classList.add('waiting');
-      $('subtitle').hidden=true;tell($('curtain'),'继续');$('curtain').hidden=false
+      $('subtitle').hidden=true;tell($('curtain'),en?'Resume':'继续');$('curtain').hidden=false
     }
     return
   }
@@ -605,4 +613,4 @@ async function boot(){
   if(get('introSeen'))home();else showStory();
   requestAnimationFrame(loop)
 }
-boot().catch(e=>{$('boot').textContent='厨房图像未载入，请重新打开完整的 HTML 文件。';console.error(e)});
+boot().catch(e=>{$('boot').textContent=en?'Could not load the kitchen. Reopen the complete HTML file.':'厨房图像未载入，请重新打开完整的 HTML 文件。';console.error(e)});

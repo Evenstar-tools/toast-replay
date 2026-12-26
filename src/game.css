@@ -186,3 +186,31 @@ p,h1{margin:0}
 .sheet:has(.rules) #topic{font-size:45px;margin-bottom:18px}
 .sheet:has(.rules) #opts{margin-top:20px}
 .portrait .sheet:has(.rules){width:704px;padding-inline:36px}
+#language{color:var(--ink);font-size:21px;justify-content:center;padding:0 14px;min-width:67px;text-decoration:none}
+#language:focus-visible{outline:4px solid white;outline-offset:4px}
+[data-page=intro] #language{position:absolute;left:0;top:0}
+[data-page=game] #language,[data-page=intro]:not(.waiting) #language{display:none}
+.portrait #language{height:70px;min-width:80px;font-size:25px}
+html:lang(en) body{font-family:"Trebuchet MS",Arial,sans-serif}
+html:lang(en) #timer:after{content:"s";font-family:inherit}
+html:lang(en) :is(#name,#topic,.primary,.secondary,#line,#curtain){letter-spacing:.1px}
+html:lang(en) #card{padding-right:22px}
+html:lang(en) .line{gap:10px}
+html:lang(en) #name{font-size:32px;-webkit-text-stroke:.9px}
+html:lang(en) #skill{font-size:19px;white-space:nowrap}
+html:lang(en) #detail{font-size:20px;line-height:1.24}
+html:lang(en) #levelTip{font-size:23px}
+html:lang(en) .portrait #levelTip{font-size:22px;gap:10px;padding-inline:15px}
+html:lang(en) #subtitle{letter-spacing:0}
+html:lang(en) .portrait #subtitle:not([data-id=run]){font-size:35px}
+html:lang(en) #placeText{font-size:21px}
+html:lang(en) .portrait #placeText{font-size:25px}
+html:lang(en) #hint{letter-spacing:0}
+html:lang(en) #topic{font-size:43px;line-height:1.12}
+html:lang(en) .sheet:has(.rules){padding-block:26px 32px}
+html:lang(en) #words .rules{font-size:21px}
+html:lang(en) #words .rules p{margin:7px 0}
+html:lang(en) .portrait #words .rules{font-size:26px}
+html:lang(en) #opts:has(button:nth-child(4)) .secondary{font-size:23px;padding-inline:13px}
+html:lang(en) #opts:has(button:nth-child(4)) .primary{font-size:24px;min-width:165px}
+html:lang(en) .portrait.replaying #skip{font-size:18px;padding-inline:11px}

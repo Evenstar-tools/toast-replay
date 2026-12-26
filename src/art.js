@@ -50,6 +50,7 @@ async function loadArt(){
   cuts.forEach((row,i)=>{tiles.push(row.map(a=>region(i<4?pics.at1:pics.at2,...a)));jam.push(tiles[i].map(silhouette))});
   for(const [key,a] of Object.entries({title:[39,50,1461,425],wood:[24,541,738,194],turner:[795,536,714,180],hang:[840,853,622,95],coin:[101,794,215,213],bell:[459,775,273,239]}))pics[key]=region(pics.props,...a);
   for(const [key,a] of Object.entries({peel:[46,140,421,283],blade:[493,182,542,224],jet:[1175,34,179,457],portal:[32,523,428,451],orange:[528,523,430,451],bonus:[978,584,550,329]}))pics[key]=region(pics.gear,...a);
+  if(pics.englishTitle)pics.title=pics.englishTitle;
   pics.spring=tiles[7][0];
   icon($('logo'),pics.title);icon($('bell'),pics.bell);
   document.querySelectorAll('.coin').forEach(c=>icon(c,pics.coin));
@@ -766,7 +767,8 @@ function markSource(g,a){
   ctx.beginPath();ctx.roundRect(-47,-17,94,34,15);
   ctx.moveTo(tail*.74-7,above?11:-11);ctx.lineTo(tail,above?25:-25);ctx.lineTo(tail*.74+7,above?11:-11);
   accent('#af103c',4);
-  textAt('第 '+a.fatalSource+' 轮',0,0,21,'#fff4d4','#af103c');
+  const english=document.documentElement.lang==='en';
+  textAt(english?'Round '+a.fatalSource:'第 '+a.fatalSource+' 轮',0,0,english?18:21,'#fff4d4','#af103c');
   ctx.restore();
 }
 function drawGame(t){
